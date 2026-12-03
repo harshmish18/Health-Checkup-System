@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+Health_Checkup_System_Web.zip
