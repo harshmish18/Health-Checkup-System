@@ -407,6 +407,14 @@ class TestHealthWebApp(unittest.TestCase):
         self.assertEqual(admin.request("DELETE", f"/api/admin/staff/{staff_id}")[0], 200)
         self.assertEqual(admin.request("DELETE", f"/api/admin/doctors/{doc_id}")[0], 200)
 
+        # Unified login works for seeded doctor accounts without a separate endpoint
+        seeded_doc = Client(self.base)
+        c, doc_res, _ = seeded_doc.request("POST", "/api/login", {
+            "username": "dr.anirban", "password": "doctor123",
+        })
+        self.assertEqual(c, 200, doc_res)
+        self.assertEqual(doc_res["user"]["role"], "doctor")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
