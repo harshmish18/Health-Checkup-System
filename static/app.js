@@ -2322,6 +2322,7 @@ function renderAdminDoctorsTab(c) {
       <td><strong>${esc(d.name)}</strong><br/><span class="muted-text">${esc(d.qualification)}</span></td>
       <td>${esc(d.specialization)}</td>
       <td><span class="chip chip-clinic">${esc(d.clinic_name)}${d.clinic_area ? ` (${esc(d.clinic_area)})` : ""}</span></td>
+      <td>${d.username ? `<code>${esc(d.username)}</code>` : `<span class="muted-text">—</span>`}</td>
       <td>${esc(d.phone)}</td>
       <td>${esc(d.availability)}</td>
       <td style="max-width:260px;font-size:12.5px;">${esc(d.consultation_info || "—")}</td>
@@ -2332,8 +2333,8 @@ function renderAdminDoctorsTab(c) {
     <div class="card">
       <h3>Doctors Directory (${state.adminData.doctors.length})</h3>
       <div class="table-wrap" style="margin-bottom:18px;">
-        <table><thead><tr><th>ID</th><th>Name &amp; Qualification</th><th>Specialization</th><th>Clinic</th><th>Phone</th><th>Availability</th><th>Consultation Info</th><th>Action</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="8" class="muted-text">No doctors added yet.</td></tr>`}</tbody></table>
+        <table><thead><tr><th>ID</th><th>Name &amp; Qualification</th><th>Specialization</th><th>Clinic</th><th>Login ID</th><th>Phone</th><th>Availability</th><th>Consultation Info</th><th>Action</th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="9" class="muted-text">No doctors added yet.</td></tr>`}</tbody></table>
       </div>
       <h3>Add Doctor</h3>
       <form id="doc-form" class="form-grid">
