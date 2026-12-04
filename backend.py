@@ -171,6 +171,17 @@ DOCTOR_SEED = [
      "Apex Health Centre"),
 ]
 
+DOCTOR_DEFAULT_LOGINS = {
+    "Dr. Anirban Chatterjee": "dr.anirban",
+    "Dr. Rituparna Sen": "dr.rituparna",
+    "Dr. Subhajit Banerjee": "dr.subhajit",
+    "Dr. Meenakshi Iyer": "dr.meenakshi",
+    "Dr. Debashish Roy": "dr.debashish",
+    "Dr. Nandini Mukherjee": "dr.nandini",
+    "Dr. Vikramaditya Bose": "dr.vikramaditya",
+    "Dr. Shalini Dasgupta": "dr.shalini",
+}
+
 LOGIN_LIMIT = 5
 LOCK_MINUTES = 2
 
@@ -318,6 +329,24 @@ class HealthBackend:
                            VALUES(?,?,?,?,?,?,?,?)""",
                         (name, qual, spec, phone, avail, info, None, clinic_map.get(cname)),
                     )
+
+            # Ensure seeded clinic doctors have active doctor login accounts
+            cur.execute("SELECT id, name, phone FROM doctors WHERE user_id IS NULL")
+            for did, dname, dphone in cur.fetchall():
+                uname = DOCTOR_DEFAULT_LOGINS.get(dname)
+                if not uname:
+                    continue
+                cur.execute("SELECT id FROM users WHERE username=?", (uname,))
+                existing_user = cur.fetchone()
+                if existing_user:
+                    uid = existing_user[0]
+                else:
+                    cur.execute(
+                        "INSERT INTO users(name,username,password,role,phone) VALUES(?,?,?,?,?)",
+                        (dname, uname, self.hash_password("doctor123"), "doctor", dphone or ""),
+                    )
+                    uid = cur.lastrowid
+                cur.execute("UPDATE doctors SET user_id=? WHERE id=?", (uid, did))
             self.conn.commit()
 
     # ---------- Audit & Notifications ----------
@@ -1479,9 +1508,11 @@ class HealthBackend:
         with self.lock:
             sql = """SELECT d.id, d.name, d.qualification, d.specialization, d.phone,
                             d.availability, d.consultation_info, d.clinic_id,
-                            COALESCE(c.name, 'Main Centre'), COALESCE(c.area, '')
+                            COALESCE(c.name, 'Main Centre'), COALESCE(c.area, ''),
+                            COALESCE(u.username, '')
                      FROM doctors d
-                     LEFT JOIN clinics c ON c.id = d.clinic_id"""
+                     LEFT JOIN clinics c ON c.id = d.clinic_id
+                     LEFT JOIN users u ON u.id = d.user_id"""
             params: list = []
             if clinic_id is not None:
                 sql += " WHERE d.clinic_id=?"
@@ -1500,6 +1531,7 @@ class HealthBackend:
                     "clinic_id": r[7],
                     "clinic_name": r[8],
                     "clinic_area": r[9],
+                    "username": r[10],
                 }
                 for r in self.cur.fetchall()
             ]
